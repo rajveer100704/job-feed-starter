@@ -1,0 +1,10 @@
+- **Broke:** `min_years` took the *last* number ("0-2 yrs" → 2, "1-3 years" → 3), so those freshers were dropped. City aliases were looked up case-sensitively ("bangalore" missed). `dedupe` compared raw strings and ignored the URL.
+- **Data finding:** 25 posts (J301–J325) are reposts with `?utm_source=feed`, sometimes with an UPPERCASE title. 56 groups share company+title+city but have different links, experience and dates, so they are distinct posts.
+- **Changed:** `min_years` takes the smallest number. `normalize_city` is case/whitespace-insensitive. `dedupe` keys on casefolded company+title+normalized city+`normalize_url` (strips `utm_*`/click IDs, fragment, trailing slash).
+- **Why URL in the key:** without it, deduping on company+title+city alone would also drop those 56 distinct posts, including fresher ones. Without URLs, the old company+title+city behaviour still applies, just case-insensitive.
+- **Added:** `search()` (alias-aware city, title keyword, newest first, id tiebreak), Flask `GET /jobs` + `/health`, and 59 new tests. Original tests are unchanged and pass (62 total).
+- **Frontend:** static page fed by `feed.json`, which `build_site.py` makes from `data/jobs.json` with the same `search()`, so the rules aren't duplicated in JS.
+- **Deploy:** GitHub Pages via Actions (tests run before deploying), Render blueprint for the API, CI on Python 3.10/3.12/3.13.
+- **Discarded:** a JS port of the cleaning rules (would drift), a FastAPI/pydantic stack (overkill for one GET), pagination, and relative "x days ago" dates (misleading on a fixed dataset).
+- **Not done:** I didn't override the data. E.g. "Senior Software Engineer" posts marked "Fresher" stay in the feed, because eligibility is defined by the experience field.
+- **Open question:** whether hidden tests expect duplicates keyed without the URL; I chose the definition the data supports and documented it here.

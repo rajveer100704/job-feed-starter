@@ -1,0 +1,16 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: job-feed-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn jobfeed.api:app --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # Optional: restrict browser access to the deployed frontend, e.g. https://<user>.github.io
+      - key: CORS_ALLOW_ORIGIN
+        value: "*"
