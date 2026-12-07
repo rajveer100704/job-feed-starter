@@ -4,6 +4,7 @@
   "use strict";
 
   const FEED_URL = "feed.json";
+  const SAMPLE_LINK_LABEL = "Sample posting · No live link";
   const SKELETON_COUNT = 6;
 
   const els = {
@@ -30,15 +31,6 @@
     // Build a local date so the day never shifts across time zones.
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     return Number.isNaN(d.getTime()) ? String(iso) : dateFormat.format(d);
-  }
-
-  function safeUrl(url) {
-    try {
-      const u = new URL(String(url), window.location.href);
-      return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
-    } catch {
-      return null;
-    }
   }
 
   function readParams() {
@@ -88,10 +80,16 @@
     time.textContent = job.posted_on ? `Posted ${formatDate(job.posted_on)}` : "";
 
     const link = node.querySelector(".job-link");
-    const href = safeUrl(job.url);
-    if (href) {
-      link.href = href;
+    const target = window.JobLinks.classifyJobUrl(job.url, window.location.href);
+    if (target.kind === "external") {
+      link.href = target.href;
       link.querySelector(".visually-hidden").textContent = `: ${job.title} at ${job.company} (opens in a new tab)`;
+    } else if (target.kind === "placeholder") {
+      // Sample data points at a reserved example domain: say so instead of linking nowhere.
+      const note = document.createElement("span");
+      note.className = "job-link-sample";
+      note.textContent = SAMPLE_LINK_LABEL;
+      link.replaceWith(note);
     } else {
       link.remove();
     }

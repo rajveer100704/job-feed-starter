@@ -27,4 +27,6 @@ jobs:
         with:
           node-version: "20"
       - name: Check frontend JavaScript syntax
-        run: node --check web/app.js
+        run: node --check web/links.js && node --check web/app.js
+      - name: Test frontend link handling
+        run: node --test tests/links.test.js
